@@ -1,19 +1,44 @@
 import React from 'react';
-import { ClipboardList, Lock } from 'lucide-react';
+import { Lock, Download } from 'lucide-react';
 
 export default function BitacoraView({ registros }) {
+  // Mejora HU-06: Exportación de bitácora administrativa a CSV para control de coordinación
+  const exportarCSV = () => {
+    const encabezados = ['ID Evento', 'Fecha y Hora', 'Usuario Ejecutor', 'Accion', 'Detalle Operativo'];
+    const filas = registros.map((r) =>
+      [r.id, r.fechaHora, r.usuario, r.accion, `"${r.detalle.replace(/"/g, '""')}"`].join(',')
+    );
+    const contenido = [encabezados.join(','), ...filas].join('\n');
+    const blob = new Blob([contenido], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', 'MEDINEX_Bitacora_Auditoria.csv');
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 className="text-2xl font-bold text-slate-900">Bitácora de Auditoría Administrativa</h2>
           <p className="text-sm text-slate-500">
             Registro inmutable de creación, modificación, cancelación y bloqueos (RF-04)
           </p>
         </div>
-        <span className="inline-flex items-center gap-1.5 text-xs font-medium bg-slate-200 text-slate-700 px-3 py-1.5 rounded-full">
-          <Lock className="w-3.5 h-3.5" /> Solo lectura (Inmutable)
-        </span>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={exportarCSV}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white px-3 py-1.5 rounded-lg shadow-sm transition"
+          >
+            <Download className="w-3.5 h-3.5" /> Exportar CSV
+          </button>
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium bg-slate-200 text-slate-700 px-3 py-1.5 rounded-full">
+            <Lock className="w-3.5 h-3.5" /> Solo lectura
+          </span>
+        </div>
       </div>
 
       <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">

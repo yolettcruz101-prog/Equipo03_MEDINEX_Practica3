@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { Search, CheckCircle, XCircle, AlertTriangle } from 'lucide-react';
+import { Search, CheckCircle, XCircle, AlertTriangle, RotateCcw, CalendarClock } from 'lucide-react';
 import { SERVICIOS, PROFESIONALES } from '../data/mockData';
 
-export default function AgendaView({ citas, onCambiarEstado }) {
+export default function AgendaView({ citas, onCambiarEstado, onReprogramarRapido }) {
   const [busqueda, setBusqueda] = useState('');
   const [filtroServicio, setFiltroServicio] = useState('TODOS');
   const [filtroEstado, setFiltroEstado] = useState('TODOS');
@@ -20,6 +20,13 @@ export default function AgendaView({ citas, onCambiarEstado }) {
     return matchTexto && matchServicio && matchEstado;
   });
 
+  // Mejora HU-05: Limpieza rápida de filtros cuando no hay coincidencias
+  const limpiarFiltros = () => {
+    setBusqueda('');
+    setFiltroServicio('TODOS');
+    setFiltroEstado('TODOS');
+  };
+
   const badgeEstado = (estado) => {
     const estilos = {
       Confirmada: 'bg-emerald-100 text-emerald-800 border-emerald-200',
@@ -36,7 +43,7 @@ export default function AgendaView({ citas, onCambiarEstado }) {
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
           <h2 className="text-2xl font-bold text-slate-900">Agenda Operativa de Citas</h2>
-          <p className="text-sm text-slate-500">Consulta, filtrado y actualización administrativa de estados</p>
+          <p className="text-sm text-slate-500">Consulta, filtrado, reprogramación ágil y actualización administrativa</p>
         </div>
         <div className="flex gap-3">
           <div className="bg-white px-4 py-2 rounded-lg border border-slate-200 shadow-sm">
@@ -52,7 +59,7 @@ export default function AgendaView({ citas, onCambiarEstado }) {
         </div>
       </div>
 
-      {/* Filtros (Funcionalidad 1) */}
+      {/* Filtros */}
       <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="relative">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
@@ -107,8 +114,16 @@ export default function AgendaView({ citas, onCambiarEstado }) {
           <tbody className="divide-y divide-slate-200 text-sm">
             {citasFiltradas.length === 0 ? (
               <tr>
-                <td colSpan="7" className="py-8 text-center text-slate-500">
-                  No se encontraron citas con los filtros seleccionados.
+                <td colSpan="7" className="py-10 text-center space-y-3">
+                  <p className="text-slate-600 font-medium">
+                    No se encontraron citas que coincidan con los criterios aplicados.
+                  </p>
+                  <button
+                    onClick={limpiarFiltros}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold bg-sky-600 text-white hover:bg-sky-700 px-3.5 py-2 rounded-lg shadow-sm transition"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" /> Limpiar filtros y mostrar todo
+                  </button>
                 </td>
               </tr>
             ) : (
@@ -135,6 +150,15 @@ export default function AgendaView({ citas, onCambiarEstado }) {
                     </span>
                   </td>
                   <td className="py-3 px-4 text-right space-x-2">
+                    {cita.estado === 'Requiere Reprogramación' && onReprogramarRapido && (
+                      <button
+                        onClick={() => onReprogramarRapido(cita.folio)}
+                        title="Reasignar al siguiente bloque libre (13:00 hrs)"
+                        className="inline-flex items-center gap-1 text-xs bg-amber-50 text-amber-800 hover:bg-amber-100 px-2.5 py-1 rounded border border-amber-300 font-medium"
+                      >
+                        <CalendarClock className="w-3.5 h-3.5" /> Reasignar 13:00
+                      </button>
+                    )}
                     {cita.estado !== 'Confirmada' && cita.estado !== 'Cancelada' && (
                       <button
                         onClick={() => onCambiarEstado(cita.folio, 'Confirmada')}

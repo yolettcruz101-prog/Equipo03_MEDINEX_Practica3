@@ -49,6 +49,17 @@ export default function App() {
     mostrarNotificacion(`[Adapter Correo UMC] Aviso de actualización (${nuevoEstado}) enviado para cita ${folio}.`);
   };
 
+  // Mejora HU-05: Reasignación rápida de cita afectada por bloqueo
+  const handleReprogramarRapido = (folio) => {
+    setCitas((prev) =>
+      prev.map((c) =>
+        c.folio === folio ? { ...c, hora: '13:00', estado: 'Confirmada' } : c
+      )
+    );
+    agregarLog('REPROGRAMACIÓN ÁGIL', `Cita ${folio} reasignada a las 13:00 hrs y marcada como Confirmada.`);
+    mostrarNotificacion(`[Adapter Correo UMC] Cita ${folio} reprogramada exitosamente a las 13:00 hrs.`);
+  };
+
   const handleRegistrarBloqueo = (nuevoBloqueo) => {
     setBloqueos((prev) => [nuevoBloqueo, ...prev]);
 
@@ -98,7 +109,11 @@ export default function App() {
         )}
 
         {vistaActiva === 'agenda' && (
-          <AgendaView citas={citas} onCambiarEstado={handleCambiarEstado} />
+          <AgendaView
+            citas={citas}
+            onCambiarEstado={handleCambiarEstado}
+            onReprogramarRapido={handleReprogramarRapido}
+          />
         )}
         {vistaActiva === 'nueva' && (
           <NuevaCitaView citasExistentes={citas} onRegistrarCita={handleRegistrarCita} />
