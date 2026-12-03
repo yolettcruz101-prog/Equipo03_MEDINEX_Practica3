@@ -1,0 +1,29 @@
+name: MEDINEX CI - Calidad y Pruebas Automatizadas
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Instalar dependencias
+        run: npm ci || npm install
+
+      - name: Ejecutar suite automatizada TDD (6 pruebas unitarias)
+        run: node tests/validaciones.test.mjs
+
+      - name: Verificar compilacion de produccion (Vite Build)
+        run: npm run build
