@@ -53,3 +53,8 @@ Equipo03_MEDINEX_Practica3/
         ├── BitacoraView.jsx
         ├── BloqueosView.jsx
         └── NuevaCitaView.jsx
+
+## Control de Calidad y Liberación (Práctica 5)
+- **Versión evaluada:** `v1.0.0-academica`
+- **Correcciones verificadas:** `DEF-001` (validación preventiva de traslapes en `reprogramarCitaSegura()`) y `DEF-002` (restablecimiento rápido de filtros en agenda).
+- **Suite automatizada:** `node tests/validaciones.test.mjs` (6/6 pruebas aprobadas) y flujo CI activo en GitHub Actions.
